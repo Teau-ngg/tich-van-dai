@@ -1,0 +1,16 @@
+{
+  "name": "tich-van-dai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tịch Vân Đài: game đối kháng tiên hiệp 3D chạy trên trình duyệt",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node tools/serve.mjs dist",
+    "dev": "node tools/serve.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.180.0"
+  }
+}

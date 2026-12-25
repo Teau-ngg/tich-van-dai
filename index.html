@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tịch Vân Đài</title>
+<meta name="claude:search" content="Game đối kháng tiên hiệp 3D nguyên bản chạy trên trình duyệt. Người chơi chọn một trong hai đạo nhân, kiếm tu Bùi Tinh Dã hoặc thuật sĩ Mạc Hành Vũ, rồi đấu tay đôi trên đài đá giữa biển mây bằng liên chiêu, đỡ đòn, né và pháp thuật như kiếm trận, hô phong hoán vũ, rải đậu thành binh. Còn gọi là game đánh nhau tu tiên, 3D wuxia xianxia fighting game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Charm:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&display=swap&text=%E5%A4%95%E9%9B%B2%E8%87%BA%E4%BA%8C%E5%8D%81%E5%85%AB%E5%AE%BF%E5%8A%8D%E9%99%A3%E6%B3%95%E5%A4%A9%E8%B1%A1%E5%9C%B0%E6%B5%81%E6%9C%88%E7%A7%BB%E8%93%AE%E9%8E%96%E5%BE%A1%E6%B2%B3%E7%81%AB%E8%B1%86%E9%81%81%E9%A2%A8%E5%AE%9A%E9%90%98%E5%B1%B1%E5%A3%B9%E8%B2%B3%E5%8F%83%E5%8B%9D%E8%B2%A0%E8%A3%B4%E6%98%9F%E9%87%8E%E8%8E%AB%E8%A1%8C%E9%9B%A8%E8%A7%92%E4%BA%A2%E6%B0%90%E6%88%BF%E5%BF%83%E5%B0%BE%E7%AE%95%E6%96%97%E7%89%9B%E5%A5%B3%E8%99%9B%E5%8D%B1%E5%AE%A4%E5%A3%81%E5%A5%8E%E5%A9%81%E8%83%83%E6%98%B4%E7%95%A2%E8%A7%9C%E4%BA%95%E9%AC%BC%E6%9F%B3%E5%BC%B5%E7%BF%BC%E8%BB%AB%E5%AD%90%E4%B8%91%E5%AF%85%E5%8D%AF%E8%BE%B0%E5%B7%B3%E5%8D%88%E6%9C%AA%E7%94%B3%E9%85%89%E6%88%8C%E4%BA%A5">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/engine.js">
+<link rel="modulepreload" href="js/shared.js">
+<link rel="modulepreload" href="js/glsl.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/env.js">
+<link rel="modulepreload" href="js/arena.js">
+<link rel="modulepreload" href="js/geo.js">
+<link rel="modulepreload" href="js/game.js">
+<link rel="modulepreload" href="js/vfx.js">
+<link rel="modulepreload" href="js/fighter.js">
+<link rel="modulepreload" href="js/character.js">
+<link rel="modulepreload" href="js/sdf.js">
+<link rel="modulepreload" href="js/outfit.js">
+<link rel="modulepreload" href="js/rig.js">
+<link rel="modulepreload" href="js/bones.js">
+<link rel="modulepreload" href="js/cloth.js">
+<link rel="modulepreload" href="js/face.js">
+<link rel="modulepreload" href="js/clips.js">
+<link rel="modulepreload" href="js/anim.js">
+<link rel="modulepreload" href="js/pose.js">
+<link rel="modulepreload" href="js/props.js">
+<link rel="modulepreload" href="js/skills.js">
+<link rel="modulepreload" href="js/camera.js">
+<link rel="modulepreload" href="js/ai.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/input.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/data/body.js">
+</head>
+<body>
+<canvas id="cv" aria-label="Đấu đài Tịch Vân"></canvas>
+<div id="ui">
+  <section id="load"><p class="han" aria-hidden="true">夕雲臺</p><h1>Tịch Vân Đài</h1><div class="prog"><i></i></div><p id="ltxt">Đang gọi mây về đài…</p></section>
+
+  <div id="hud" hidden>
+    <div class="side l"><div class="nm"><b></b><span class="han"></span></div><div class="hp"><s></s><u></u></div><div class="mp"><u></u></div><div class="ps"><u></u></div><p class="cast"></p></div>
+    <div id="mid"><span class="han" id="rnd"></span><div class="pips"><i></i><i></i><em></em><i></i><i></i></div></div>
+    <div class="side r"><div class="nm"><b></b><span class="han"></span></div><div class="hp"><s></s><u></u></div><div class="mp"><u></u></div><div class="ps"><u></u></div><p class="cast"></p></div>
+    <div id="combo"><b></b><span>liên kích</span></div>
+    <div id="bar"></div>
+    <button id="bpause" type="button" aria-label="Tạm dừng"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+  </div>
+  <div id="fly" aria-hidden="true"></div>
+  <div id="hint" role="status"></div>
+  <div id="call" aria-live="polite"></div>
+  <div id="ult" aria-hidden="true"><span class="han"></span><b></b></div>
+  <div class="lb t"></div><div class="lb b"></div>
+
+  <nav id="title" class="scr" hidden>
+    <p class="han" aria-hidden="true">夕雲臺</p>
+    <h1>Tịch Vân Đài</h1>
+    <p class="sub">Sáu mươi năm mây rẽ một lần. Hai đạo nhân, một đấu đài, ba hiệp trước khi trời sáng.</p>
+    <button type="button" data-go="fight">Vào trận</button>
+    <button type="button" data-go="train">Luyện công</button>
+    <button type="button" data-go="watch">Xem hai bên đấu</button>
+    <button type="button" data-go="help">Cách chơi</button>
+    <button type="button" data-go="set">Thiết lập</button>
+    <button type="button" data-go="full" class="full" hidden>Toàn màn hình</button>
+  </nav>
+
+  <section id="pick" class="scr" hidden>
+    <div class="tabs" role="tablist"></div>
+    <div class="views" role="group" aria-label="Góc nhìn"></div>
+    <div class="info"></div>
+    <p class="tipx"></p>
+    <div class="foot"><fieldset id="lv"><legend>Cảnh giới đối thủ</legend></fieldset><div class="acts"><button type="button" class="ghost" data-go="title">Quay lại</button><button type="button" class="main" data-go="begin">Lên đài</button></div></div>
+  </section>
+
+  <section id="help" class="dlg" hidden aria-label="Cách chơi"></section>
+  <section id="set" class="dlg" hidden aria-label="Thiết lập"></section>
+  <section id="pause" class="dlg" hidden aria-label="Tạm dừng"><h2>Tạm dừng</h2><button type="button" data-go="resume">Đánh tiếp</button><button type="button" data-go="help">Cách chơi</button><button type="button" data-go="set">Thiết lập</button><button type="button" data-go="full" class="full" hidden>Toàn màn hình</button><button type="button" data-go="quit">Rời đài</button></section>
+  <section id="result" hidden><span class="han"></span><h2></h2><dl></dl><div class="acts"><button type="button" class="main" data-go="again">Đấu lại</button><button type="button" class="ghost" data-go="change">Đổi đạo nhân</button><button type="button" class="ghost" data-go="title">Về sảnh</button></div></section>
+
+  <div id="touch" hidden><div id="stick"><i></i></div><button type="button" class="t-l" data-a="light">Đánh</button><button type="button" class="t-h" data-a="heavy">Nặng</button><button type="button" class="t-d" data-a="dodge">Né</button><button type="button" class="t-j" data-a="jump">Nhảy</button><button type="button" class="t-g" data-a="guard">Đỡ</button></div>
+  <p id="fps" hidden></p>
+  <div id="fade"></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
