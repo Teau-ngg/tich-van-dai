@@ -1,6 +1,6 @@
 // Khởi động và vòng lặp chính
 import * as THREE from 'three';
-import { Engine } from './engine.js'; import { Env } from './env.js'; import { Arena } from './arena.js'; import { Game } from './game.js'; import { Sound } from './audio.js'; import { Input } from './input.js'; import { UI } from './ui.js'; import { U, std } from './shared.js';
+import { Engine } from './engine.js'; import { Env } from './env.js'; import { Arena } from './arena.js'; import { Game } from './game.js'; import { Sound } from './audio.js'; import { Input } from './input.js'; import { UI, clean } from './ui.js'; import { U, std } from './shared.js';
 
 const $ = s => document.querySelector(s), bar = $('.prog i'), txt = $('#ltxt'); let done = 0; const STEPS = 14;
 const tick = (t) => new Promise(r => { done++; bar.style.transform = `scaleX(${Math.min(1, done / STEPS)})`; if (t) txt.textContent = t; setTimeout(r, 0); });
@@ -24,7 +24,7 @@ async function boot(saved) {
   const frame = dt => { const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight; eng.setMode(G.phase === 'menu' || G.phase === 'result' ? 'menu' : 'fight'); eng.resize(w, h); cam.aspect = w / h; input.on = ui.screen === 'fight' && !G.still; input.poll(); if (!G.still) G.update(dt); eng.render(scene, fxScene, dist, cam); }; tick('Đang khởi trận…'); frame(1 / 60); eng.r.compile(scene, cam); G.start({ mode: 'watch', me: 'a', level: 1 }); ui.hud(false); frame(1 / 60); G.menu(); for (let i = 0; i < 24; i++) G.update(1 / 60); frame(1 / 60); await tick();
   window.__ready = true; $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 950); ui.go_('title'); let last = performance.now(), acc = 0; const loop = now => { requestAnimationFrame(loop); const d = Math.min((now - last) / 1000, .1); last = now; if (window.__hold || document.hidden) return; if (ui.screen !== 'fight' && !document.hasFocus()) { rest += d; away += d; if (rest < (away > 20 ? .064 : .030)) return; frame(rest); ui.meter(rest, eng); rest = 0; return; } away = rest = 0; frame(d); eng.autoScale(d); ui.meter(d, eng); }; let rest = 0, away = 0; requestAnimationFrame(loop);
   document.addEventListener('visibilitychange', () => { if (document.hidden && ui.screen === 'fight') ui.go_('pause'); });
-  if (saved?.fight) { ui.mode = saved.mode; ui.opt.me = saved.me; ui.opt.lv = saved.lv; ui.begin({ round: saved.round, wins: saved.wins, first: false }); }
+  if (saved?.fight) { const n = v => Number.isInteger(v) && v >= 0 && v < 3 ? v : 0; Object.assign(ui.opt, clean({ me: saved.me, lv: saved.lv })); ui.mode = 'fight'; ui.begin({ round: n(saved.round), wins: [n(saved.wins?.[0]), n(saved.wins?.[1])], first: false }); }
   window.claude?.hot?.snapshot?.(() => ({ fight: ['fight', 'pause'].includes(ui.screen) && G.mode === 'fight', mode: ui.mode, me: ui.opt.me, lv: ui.opt.lv, round: G.round || 0, wins: G.wins || [0, 0] }));
   if (DEV) window.S = { G, eng, env, arena, cam, U, THREE, ui, input, snd, frame, scene };
 }

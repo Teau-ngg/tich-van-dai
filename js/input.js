@@ -13,7 +13,7 @@ const MOVE = ['up', 'down', 'left', 'right'];
 
 export function label(code) {
   if (!code) return '–'; const m = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'Shift phải', Enter: 'Enter', Tab: 'Tab', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backslash: '\\', Backquote: '`', CapsLock: 'Caps' };
-  return m[code] || code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ');
+  return Object.hasOwn(m, code) ? m[code] : String(code).replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ').replace(/[^A-Za-z0-9 ]/g, ''); // tên phím được chèn thẳng vào trang nên chỉ giữ chữ và số
 }
 // Bộ gõ Telex có thể nuốt phím rồi trả về chữ có dấu: suy ngược lại phím đã bấm
 const TONE = { '\u0301': 'KeyS', '\u0300': 'KeyF', '\u0309': 'KeyR', '\u0303': 'KeyX', '\u0323': 'KeyJ', '\u031b': 'KeyW', '\u0306': 'KeyW' };

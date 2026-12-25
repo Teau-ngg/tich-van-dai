@@ -12,6 +12,12 @@ export const WHO = {
 const LV = ['Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh'];
 const V = new THREE.Vector3();
 const VIEWS = [['Chính diện', 0, 0], ['Góc 3/4', -.72, 0], ['Nghiêng', -1.5708, 0], ['Sau lưng', Math.PI, 0], ['Cận cảnh', -.32, 1]]; // tên, góc quay máy, độ gần
+// Thiết lập nằm trong bộ nhớ trình duyệt, có thể hỏng hoặc bị trang khác cùng địa chỉ ghi đè: chỉ nhận giá trị đúng kiểu, đúng khoảng
+export function clean(d) {
+  const o = {}; if (!d || typeof d !== 'object') return o; const int = (k, a, b) => { if (Number.isInteger(d[k]) && d[k] >= a && d[k] <= b) o[k] = d[k]; }; int('q', -1, 3); int('lv', 0, LV.length - 1);
+  for (const k of ['vol', 'mus']) if (Number.isFinite(d[k])) o[k] = clamp(d[k], 0, 1); for (const k of ['calm', 'num', 'fps']) if (typeof d[k] === 'boolean') o[k] = d[k]; if (d.seen) o.seen = 1; if (typeof d.me === 'string' && Object.hasOwn(WHO, d.me)) o.me = d.me;
+  if (d.keys && typeof d.keys === 'object') { const m = {}; for (const a of Object.keys(DEFAULTS)) { const c = d.keys[a]; if (typeof c === 'string' && /^[A-Za-z][A-Za-z0-9]{0,23}$/.test(c)) m[a] = c; } o.keys = m; } return o;
+}
 export class UI {
   constructor(o) {
     Object.assign(this, o); this.sides = { l: $('.side.l'), r: $('.side.r') }; this.cache = new Map(); this.fly = $('#fly'); this.pool = []; const saved = this.load(); this.input.bind(saved.keys); this.opt = { q: -1, vol: .8, mus: .55, calm: matchMedia('(prefers-reduced-motion:reduce)').matches, num: true, lv: 1, me: 'a', ...saved }; this.back = null; this.screen = 'load'; this.stat = {};
@@ -19,7 +25,7 @@ export class UI {
     $('#lv').insertAdjacentHTML('beforeend', LV.map((n, i) => `<label><input type="radio" name="lv" id="lv${i}" value="${i}"${i === this.opt.lv ? ' checked' : ''}><span>${n}</span></label>`).join('')); $('#lv').addEventListener('change', e => { this.opt.lv = +e.target.value; this.save(); });
     $('.tabs').innerHTML = Object.keys(WHO).map(k => `<button type="button" role="tab" id="tab-${k}" data-tab="${k}">${WHO[k].name}</button>`).join(''); $('.views').innerHTML = VIEWS.map((v, i) => `<button type="button" data-v="${i}" aria-pressed="false">${v[0]}</button>`).join(''); $('.views').addEventListener('click', e => { const i = e.target.dataset.v; if (i === undefined) return; const v = this.G.view, [, a, z] = VIEWS[i]; v.a = a + Math.PI * 2 * Math.round((v.a - a) / (Math.PI * 2)); v.z = z; this.near(+i); }); this.makeHelp(); this.makeSet(); $('#bpause').addEventListener('click', () => this.go_('pause')); if (document.fullscreenEnabled || document.webkitFullscreenEnabled) { const L = () => $$('.full').forEach(b => { b.hidden = false; b.textContent = document.fullscreenElement || document.webkitFullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình'; }); L(); for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, L); } { let t = 0; const show = () => { document.body.classList.remove('idle'); clearTimeout(t); t = setTimeout(() => { if (this.screen === 'fight') document.body.classList.add('idle'); }, 2200); }; addEventListener('pointermove', show); addEventListener('pointerdown', show); }
   }
-  load() { try { return JSON.parse(localStorage.getItem('tichvandai') || '{}'); } catch { return {}; } } save() { try { localStorage.setItem('tichvandai', JSON.stringify(this.opt)); } catch { } }
+  load() { try { return clean(JSON.parse(localStorage.getItem('tichvandai') || '{}')); } catch { return {}; } } save() { try { localStorage.setItem('tichvandai', JSON.stringify(this.opt)); } catch { } }
   only(id) { document.activeElement?.blur?.(); for (const s of ['#title', '#pick', '#result', '#pause', '#help', '#set']) $(s).hidden = s !== id; }
   go_(k) {
     const G = this.G; if (k === 'full') this.full(); else if (k === 'title') { $('#call').classList.remove('on'); this.hud(false); this.only('#title'); this.screen = 'title'; G.menu(); }

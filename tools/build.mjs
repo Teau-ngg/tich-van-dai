@@ -1,4 +1,5 @@
 // Đóng gói game thành MỘT tệp web tự chạy, không cần mạng hay máy chủ: npm install, rồi npm run build → dist/index.html
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { build, transform } from 'esbuild';
@@ -28,10 +29,15 @@ const js = (await build({ entryPoints: [P('js/main.js')], bundle: true, minify: 
 // Giấy phép của phần đi kèm: ghi vào cuối trang và để nguyên văn trong licenses.txt
 const lic = async f => (await fs.readFile(P('licenses', f), 'utf8')).trim(), mit = await lic('MIT-three.js.txt'), ofl = await Promise.all(['OFL-Alegreya.txt', 'OFL-Charm.txt', 'OFL-Yuji-Boku.txt'].map(lic));
 
+// Chính sách của trang: chỉ đoạn mã khớp mã băm này được chạy, không tải hay gửi gì ra ngoài
+if (js.includes('\r')) throw new Error('Mã có ký tự xuống dòng lạ, mã băm sẽ lệch');
+const csp = `default-src 'none'; script-src 'sha256-${crypto.createHash('sha256').update(js).digest('base64')}'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'`;
+
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#141c33"/><path d="M50 12a24 24 0 1 1-36 0 19.5 19.5 0 1 0 36 0z" fill="#dfe6f2"/><path d="M32 13l3.2 9.8L45 26l-9.8 3.2L32 39l-3.2-9.8L19 26l9.8-3.2z" fill="#7fc0ff"/></svg>`;
 const head = `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(icon)}">\n<meta name="description" content="Tịch Vân Đài: game đối kháng tiên hiệp 3D chạy thẳng trên trình duyệt, dùng card đồ hoạ của máy bạn.">\n<meta name="theme-color" content="#0c0e14">\n<style>${face}${css}</style>`;
 const page = html
   .replace(/^.*(?:claude:search|rel="preconnect"|rel="modulepreload"|rel="stylesheet"|type="importmap").*\n/gm, '')
+  .replace('<meta charset="utf-8">', m => `${m}\n<meta http-equiv="Content-Security-Policy" content="${csp}">`)
   .replace('</head>', () => head + '\n</head>')
   .replace(/<script type="module" src="js\/main\.js"><\/script>/, () => `<script>${js}</script>`)
   .replace('</html>', () => `</html>\n<!--\nTrang này đóng gói sẵn three.js và ba phông chữ.\n\n${mit}\n\nPhông chữ theo giấy phép SIL Open Font 1.1 (https://openfontlicense.org):\n${ofl.map(t => t.split('\n')[0]).join('\n')}\n-->\n`);
